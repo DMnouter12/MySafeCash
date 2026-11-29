@@ -36,6 +36,7 @@ data class Transaction(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setContent {
             MaterialTheme {
                 MySafeCashApp()
@@ -53,60 +54,43 @@ fun MySafeCashApp() {
     var title by remember { mutableStateOf("") }
     var selectedTab by remember { mutableIntStateOf(0) }
 
-    val transactions = remember { mutableStateListOf<Transaction>() }
-    val tabs = listOf("Главная", "Аналитика", "Операции", "Цели", "Настройки")
+    val transactions = remember {
+        mutableStateListOf<Transaction>()
+    }
 
-    Surface(Modifier.fillMaxSize(), color = Bg) {
-        Column(
-            Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp)
-        ) {
-            Text("MySafeCash", color = Green, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-            Text("ТВОИ ДЕНЬГИ. ТВОЙ КОНТРОЛЬ.", color = Gray, fontSize = 11.sp)
+    val tabs = listOf(
+        "Главная",
+        "Аналитика",
+        "Операции",
+        "Цели",
+        "Настройки"
+    )
 
-            Spacer(Modifier.height(22.dp))
+    val icons = listOf("⌂", "▥", "↔", "◎", "⚙")
 
-            when (selectedTab) {
-                0 -> Dashboard(
-                    balance, income, expenses, transactions,
-                    amount, { amount = it }, title, { title = it }
-                ) { value, name, isIncome ->
-                    if (value > 0) {
-                        if (isIncome) {
-                            income += value
-                            balance += value
-                        } else {
-                            expenses += value
-                            balance -= value
-                        }
-                        transactions.add(
-                            0,
-                            Transaction(
-                                name.ifBlank { if (isIncome) "Доход" else "Расход" },
-                                value,
-                                isIncome
-                            )
-                        )
-                        amount = ""
-                        title = ""
-                    }
-                }
-                1 -> AnalyticsScreen(income, expenses)
-                2 -> TransactionsScreen(transactions)
-                3 -> GoalsScreen()
-                4 -> SettingsScreen()
-            }
-
-            Spacer(Modifier.weight(1f))
-
-            NavigationBar(containerColor = CardBg) {
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = Bg,
+        bottomBar = {
+            NavigationBar(
+                containerColor = CardBg,
+                contentColor = White
+            ) {
                 tabs.forEachIndexed { index, tab ->
                     NavigationBarItem(
                         selected = selectedTab == index,
-                        onClick = { selectedTab = index },
-                        icon = {
-                            Text(listOf("⌂", "▥", "↔", "◎", "⚙")[index], fontSize = 21.sp)
+                        onClick = {
+                            selectedTab = index
                         },
-                        label = { Text(tab, fontSize = 9.sp) },
+                        icon = {
+                            Text(
+                                icons[index],
+                                fontSize = 21.sp
+                            )
+                        },
+                        label = {
+                            Text(tab, fontSize = 9.sp)
+                        },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Green,
                             selectedTextColor = Green,
@@ -115,6 +99,88 @@ fun MySafeCashApp() {
                             unselectedTextColor = Gray
                         )
                     )
+                }
+            }
+        }
+    ) { innerPadding ->
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = 18.dp)
+        ) {
+
+            Spacer(Modifier.height(16.dp))
+
+            Text(
+                "MySafeCash",
+                color = Green,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                "ТВОИ ДЕНЬГИ. ТВОЙ КОНТРОЛЬ.",
+                color = Gray,
+                fontSize = 11.sp
+            )
+
+            Spacer(Modifier.height(16.dp))
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                when (selectedTab) {
+
+                    0 -> Dashboard(
+                        balance = balance,
+                        income = income,
+                        expenses = expenses,
+                        transactions = transactions,
+                        amount = amount,
+                        onAmountChange = { amount = it },
+                        title = title,
+                        onTitleChange = { title = it },
+                        onAdd = { value, name, isIncome ->
+
+                            if (value > 0) {
+
+                                if (isIncome) {
+                                    income += value
+                                    balance += value
+                                } else {
+                                    expenses += value
+                                    balance -= value
+                                }
+
+                                transactions.add(
+                                    0,
+                                    Transaction(
+                                        name.ifBlank {
+                                            if (isIncome) "Доход"
+                                            else "Расход"
+                                        },
+                                        value,
+                                        isIncome
+                                    )
+                                )
+
+                                amount = ""
+                                title = ""
+                            }
+                        }
+                    )
+
+                    1 -> AnalyticsScreen(income, expenses)
+
+                    2 -> TransactionsScreen(transactions)
+
+                    3 -> GoalsScreen()
+
+                    4 -> SettingsScreen()
                 }
             }
         }
@@ -134,28 +200,58 @@ fun Dashboard(
     onAdd: (Double, String, Boolean) -> Unit
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(bottom = 16.dp)
     ) {
+
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = CardBg),
+                colors = CardDefaults.cardColors(
+                    containerColor = CardBg
+                ),
                 shape = RoundedCornerShape(24.dp)
             ) {
                 Column(Modifier.padding(22.dp)) {
-                    Text("ОБЩИЙ БАЛАНС", color = Gray, fontSize = 12.sp)
+
+                    Text(
+                        "ОБЩИЙ БАЛАНС",
+                        color = Gray,
+                        fontSize = 12.sp
+                    )
+
                     Spacer(Modifier.height(8.dp))
-                    Text(money(balance), color = White, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+
+                    Text(
+                        money(balance),
+                        color = White,
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
                     Spacer(Modifier.height(22.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
                         Column {
                             Text("Доходы", color = Gray)
-                            Text("+ ${money(income)}", color = Green, fontWeight = FontWeight.Bold)
+                            Text(
+                                "+ ${money(income)}",
+                                color = Green,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
+
                         Column {
                             Text("Расходы", color = Gray)
-                            Text("- ${money(expenses)}", color = Red, fontWeight = FontWeight.Bold)
+                            Text(
+                                "- ${money(expenses)}",
+                                color = Red,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
                     }
                 }
@@ -163,7 +259,12 @@ fun Dashboard(
         }
 
         item {
-            Text("Добавить операцию", color = White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(
+                "Добавить операцию",
+                color = White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
 
         item {
@@ -189,25 +290,45 @@ fun Dashboard(
         }
 
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 Button(
                     onClick = {
-                        val v = amount.replace(',', '.').toDoubleOrNull()
-                        if (v != null && v > 0) onAdd(v, title, true)
+                        val value = amount
+                            .replace(',', '.')
+                            .toDoubleOrNull()
+
+                        if (value != null && value > 0) {
+                            onAdd(value, title, true)
+                        }
                     },
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(containerColor = Green)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Green
+                    )
                 ) {
                     Text("Доход +", color = Bg)
                 }
 
                 Button(
                     onClick = {
-                        val v = amount.replace(',', '.').toDoubleOrNull()
-                        if (v != null && v > 0 && v <= balance) onAdd(v, title, false)
+                        val value = amount
+                            .replace(',', '.')
+                            .toDoubleOrNull()
+
+                        if (
+                            value != null &&
+                            value > 0 &&
+                            value <= balance
+                        ) {
+                            onAdd(value, title, false)
+                        }
                     },
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(containerColor = Red)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Red
+                    )
                 ) {
                     Text("Расход −", color = Bg)
                 }
@@ -215,13 +336,25 @@ fun Dashboard(
         }
 
         item {
-            Text("Последние операции", color = White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(
+                "Последние операции",
+                color = White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
 
         if (transactions.isEmpty()) {
-            item { Text("Пока операций нет", color = Gray) }
+            item {
+                Text(
+                    "Пока операций нет",
+                    color = Gray
+                )
+            }
         } else {
-            items(transactions.take(5)) { TransactionRow(it) }
+            items(transactions.take(5)) { transaction ->
+                TransactionRow(transaction)
+            }
         }
     }
 }
@@ -230,18 +363,26 @@ fun Dashboard(
 fun TransactionRow(transaction: Transaction) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = CardBg),
+        colors = CardDefaults.cardColors(
+            containerColor = CardBg
+        ),
         shape = RoundedCornerShape(16.dp)
     ) {
         Row(
             Modifier.padding(15.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+
             Box(
-                Modifier.size(40.dp).background(
-                    if (transaction.isIncome) Color(0xFF244C3E) else Color(0xFF4A3036),
-                    CircleShape
-                ),
+                Modifier
+                    .size(40.dp)
+                    .background(
+                        if (transaction.isIncome)
+                            Color(0xFF244C3E)
+                        else
+                            Color(0xFF4A3036),
+                        CircleShape
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -250,8 +391,15 @@ fun TransactionRow(transaction: Transaction) {
                     fontSize = 20.sp
                 )
             }
+
             Spacer(Modifier.width(12.dp))
-            Text(transaction.title, color = White, modifier = Modifier.weight(1f))
+
+            Text(
+                transaction.title,
+                color = White,
+                modifier = Modifier.weight(1f)
+            )
+
             Text(
                 "${if (transaction.isIncome) "+" else "−"} ${money(transaction.amount)}",
                 color = if (transaction.isIncome) Green else Red,
@@ -263,53 +411,119 @@ fun TransactionRow(transaction: Transaction) {
 
 @Composable
 fun AnalyticsScreen(income: Double, expenses: Double) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("Аналитика", color = White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            "Аналитика",
+            color = White,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold
+        )
+
         InfoCard("Всего доходов", money(income), Green)
         InfoCard("Всего расходов", money(expenses), Red)
-        InfoCard("Разница", money(income - expenses), if (income >= expenses) Green else Red)
+
+        InfoCard(
+            "Разница",
+            money(income - expenses),
+            if (income >= expenses) Green else Red
+        )
     }
 }
 
 @Composable
 fun TransactionsScreen(transactions: List<Transaction>) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Все операции", color = White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Text(
+                "Все операции",
+                color = White,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
         if (transactions.isEmpty()) {
-            Text("Операций пока нет", color = Gray)
+            item {
+                Text("Операций пока нет", color = Gray)
+            }
         } else {
-            transactions.forEach { TransactionRow(it) }
+            items(transactions) {
+                TransactionRow(it)
+            }
         }
     }
 }
 
 @Composable
 fun GoalsScreen() {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Мои цели", color = White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        InfoCard("Накопления", "Скоро здесь появятся твои цели", Green)
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            "Мои цели",
+            color = White,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        InfoCard(
+            "Накопления",
+            "Скоро здесь появятся твои цели",
+            Green
+        )
     }
 }
 
 @Composable
 fun SettingsScreen() {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Настройки", color = White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        InfoCard("MySafeCash", "Версия приложения 1.0", Green)
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            "Настройки",
+            color = White,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        InfoCard(
+            "MySafeCash",
+            "Версия приложения 1.0",
+            Green
+        )
     }
 }
 
 @Composable
-fun InfoCard(title: String, value: String, color: Color) {
+fun InfoCard(
+    title: String,
+    value: String,
+    color: Color
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = CardBg),
+        colors = CardDefaults.cardColors(
+            containerColor = CardBg
+        ),
         shape = RoundedCornerShape(18.dp)
     ) {
         Column(Modifier.padding(18.dp)) {
             Text(title, color = Gray)
+
             Spacer(Modifier.height(8.dp))
-            Text(value, color = color, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+
+            Text(
+                value,
+                color = color,
+                fontSize = 21.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }
@@ -326,5 +540,9 @@ fun fieldColors() = OutlinedTextFieldDefaults.colors(
 )
 
 fun money(value: Double): String {
-    return String.format(Locale("ru", "RU"), "%,.2f ₽", value)
+    return String.format(
+        Locale("ru", "RU"),
+        "%,.2f ₽",
+        value
+    )
 }
