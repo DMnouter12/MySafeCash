@@ -1,10 +1,10 @@
+
 package com.mysafecash.app
 
-import android.os.Bundle
 import android.content.Context
+import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -18,7 +18,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -55,12 +54,22 @@ fun MySafeCashApp() {
         context.getSharedPreferences("mysafecash_data", Context.MODE_PRIVATE)
     }
 
-    var balance by remember { mutableDoubleStateOf(prefs.getFloat("balance", 0f).toDouble()) }
-    var income by remember { mutableDoubleStateOf(prefs.getFloat("income", 0f).toDouble()) }
-    var expenses by remember { mutableDoubleStateOf(prefs.getFloat("expenses", 0f).toDouble()) }
+    var balance by remember {
+        mutableDoubleStateOf(prefs.getFloat("balance", 0f).toDouble())
+    }
+    var income by remember {
+        mutableDoubleStateOf(prefs.getFloat("income", 0f).toDouble())
+    }
+    var expenses by remember {
+        mutableDoubleStateOf(prefs.getFloat("expenses", 0f).toDouble())
+    }
 
-    var currency by remember { mutableStateOf(prefs.getString("currency", "₽") ?: "₽") }
-    var darkMode by remember { mutableStateOf(prefs.getBoolean("darkMode", true)) }
+    var currency by remember {
+        mutableStateOf(prefs.getString("currency", "₽") ?: "₽")
+    }
+    var darkMode by remember {
+        mutableStateOf(prefs.getBoolean("darkMode", true))
+    }
 
     var amount by remember { mutableStateOf("") }
     var title by remember { mutableStateOf("") }
@@ -80,7 +89,8 @@ fun MySafeCashApp() {
                         )
                     )
                 }
-            } catch (_: Exception) {}
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -99,14 +109,19 @@ fun MySafeCashApp() {
                         )
                     )
                 }
-            } catch (_: Exception) {}
+            } catch (_: Exception) {
+            }
         }
     }
 
     LaunchedEffect(
-        balance, income, expenses,
-        transactions.toList(), goals.toList(),
-        currency, darkMode
+        balance,
+        income,
+        expenses,
+        transactions.toList(),
+        goals.toList(),
+        currency,
+        darkMode
     ) {
         val transactionArray = JSONArray()
         transactions.forEach {
@@ -154,7 +169,9 @@ fun MySafeCashApp() {
             containerColor = bg,
             bottomBar = {
                 NavigationBar(containerColor = card) {
-                    val tabs = listOf("Главная", "Аналитика", "Операции", "Цели", "Настройки")
+                    val tabs = listOf(
+                        "Главная", "Аналитика", "Операции", "Цели", "Настройки"
+                    )
                     val icons = listOf("⌂", "▥", "↔", "◎", "⚙")
 
                     tabs.forEachIndexed { index, tab ->
@@ -174,8 +191,11 @@ fun MySafeCashApp() {
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = Green,
                                 selectedTextColor = Green,
-                                indicatorColor = if (darkMode)
-                                    Color(0xFF29483F) else Color(0xFFD8F3E7)
+                                indicatorColor = if (darkMode) {
+                                    Color(0xFF29483F)
+                                } else {
+                                    Color(0xFFD8F3E7)
+                                }
                             )
                         )
                     }
@@ -295,7 +315,7 @@ fun Dashboard(
         item {
             InfoCard(
                 "Общий баланс",
-                "${formatMoney(balance, currency)}",
+                formatMoney(balance, currency),
                 Green, card, foreground, secondary
             )
         }
@@ -447,7 +467,11 @@ fun AiAdvice(
         shape = RoundedCornerShape(18.dp)
     ) {
         Column(Modifier.padding(16.dp)) {
-            Text("✦ Умный финансовый анализ", color = Green, fontWeight = FontWeight.Bold)
+            Text(
+                "✦ Умный финансовый анализ",
+                color = Green,
+                fontWeight = FontWeight.Bold
+            )
             Spacer(Modifier.height(8.dp))
             Text(advice, color = foreground, fontSize = 15.sp)
             Spacer(Modifier.height(8.dp))
@@ -472,14 +496,31 @@ fun AnalyticsScreen(
 ) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Аналитика", color = foreground, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(
+                "Аналитика",
+                color = foreground,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
-        item { InfoCard("Все доходы", formatMoney(income, currency), Green, card, foreground, secondary) }
-        item { InfoCard("Все расходы", formatMoney(expenses, currency), Red, card, foreground, secondary) }
-        item { InfoCard("Текущий баланс", formatMoney(balance, currency), Green, card, foreground, secondary) }
 
         item {
-            val percent = if (income > 0) (expenses / income).coerceIn(0.0, 1.0).toFloat() else 0f
+            InfoCard("Все доходы", formatMoney(income, currency), Green, card, foreground, secondary)
+        }
+        item {
+            InfoCard("Все расходы", formatMoney(expenses, currency), Red, card, foreground, secondary)
+        }
+        item {
+            InfoCard("Текущий баланс", formatMoney(balance, currency), Green, card, foreground, secondary)
+        }
+
+        item {
+            val percent = if (income > 0) {
+                (expenses / income).coerceIn(0.0, 1.0).toFloat()
+            } else {
+                0f
+            }
+
             Card(colors = CardDefaults.cardColors(containerColor = card)) {
                 Column(Modifier.padding(16.dp)) {
                     Text("Доля расходов от доходов", color = foreground)
@@ -505,14 +546,22 @@ fun TransactionsScreen(
     foreground: Color,
     secondary: Color
 ) {
-    Column {
-        Text("История операций", color = foreground, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+    Column(Modifier.fillMaxSize()) {
+        Text(
+            "История операций",
+            color = foreground,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold
+        )
         Spacer(Modifier.height(12.dp))
 
         if (transactions.isEmpty()) {
             Text("Операций пока нет", color = secondary)
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 items(transactions) {
                     TransactionRow(it, currency, card, foreground, secondary)
                 }
@@ -536,291 +585,20 @@ fun TransactionRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text(transaction.title, color = foreground, fontWeight = FontWeight.Bold)
+                Text(
+                    transaction.title,
+                    color = foreground,
+                    fontWeight = FontWeight.Bold
+                )
                 Text(
                     if (transaction.isIncome) "Доход" else "Расход",
                     color = secondary,
                     fontSize = 12.sp
                 )
             }
+
             Text(
                 (if (transaction.isIncome) "+" else "−") +
                     formatMoney(transaction.amount, currency),
                 color = if (transaction.isIncome) Green else Red,
-                fontWeight = FontWeight.Bold
-            )
-        }
-    }
-}
-
-@Composable
-fun GoalsScreen(
-    goals: MutableList<SavingGoal>,
-    currency: String,
-    card: Color,
-    foreground: Color,
-    secondary: Color
-) {
-    var showCreate by remember { mutableStateOf(false) }
-    var goalName by remember { mutableStateOf("") }
-    var goalTarget by remember { mutableStateOf("") }
-    var selectedGoal by remember { mutableStateOf<Long?>(null) }
-    var depositAmount by remember { mutableStateOf("") }
-    var showDeposit by remember { mutableStateOf(false) }
-
-    Column {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignmen
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("Мои цели", color = foreground, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Button(
-                onClick = { showCreate = true },
-                colors = ButtonDefaults.buttonColors(containerColor = Green)
-            ) {
-                Text("+ Цель", color = Color.Black)
-            }
-        }
-
-        Spacer(Modifier.height(12.dp))
-
-        if (goals.isEmpty()) {
-            Text("Пока целей нет. Создай первую цель накопления!", color = secondary)
-        } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(goals.toList(), key = { it.id }) { goal ->
-                    Card(colors = CardDefaults.cardColors(containerColor = card)) {
-                        Column(
-                            Modifier.fillMaxWidth().padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(goal.name, color = foreground, fontWeight = FontWeight.Bold)
-                            Text(
-                                "${formatMoney(goal.saved, currency)} из ${formatMoney(goal.target, currency)}",
-                                color = secondary
-                            )
-                            val progress =
-                                (goal.saved / goal.target).coerceIn(0.0, 1.0).toFloat()
-                            LinearProgressIndicator(
-                                progress = progress,
-                                modifier = Modifier.fillMaxWidth(),
-                                color = Green
-                            )
-                            Text("${(progress * 100).toInt()}% накоплено", color = Green)
-
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(onClick = {
-                                    selectedGoal = goal.id
-                                    showDeposit = true
-                                }) {
-                                    Text("Пополнить")
-                                }
-                                TextButton(onClick = { goals.remove(goal) }) {
-                                    Text("Удалить", color = Red)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    if (showCreate) {
-        AlertDialog(
-            onDismissRequest = { showCreate = false },
-            title = { Text("Новая цель") },
-            text = {
-                Column {
-                    OutlinedTextField(
-                        value = goalName,
-                        onValueChange = { goalName = it },
-                        label = { Text("Название цели") }
-                    )
-                    OutlinedTextField(
-                        value = goalTarget,
-                        onValueChange = { goalTarget = it },
-                        label = { Text("Сумма цели") }
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    val target = goalTarget.replace(",", ".").toDoubleOrNull()
-                    if (goalName.isNotBlank() && target != null && target > 0) {
-                        goals.add(
-                            SavingGoal(
-                                System.currentTimeMillis(),
-                                goalName.trim(),
-                                target,
-                                0.0
-                            )
-                        )
-                        goalName = ""
-                        goalTarget = ""
-                        showCreate = false
-                    }
-                }) { Text("Создать") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showCreate = false }) {
-                    Text("Отмена")
-                }
-            }
-        )
-    }
-
-    if (showDeposit) {
-        AlertDialog(
-            onDismissRequest = { showDeposit = false },
-            title = { Text("Пополнить цель") },
-            text = {
-                OutlinedTextField(
-                    value = depositAmount,
-                    onValueChange = { depositAmount = it },
-                    label = { Text("Сумма") }
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    val value = depositAmount.replace(",", ".").toDoubleOrNull()
-                    val index = goals.indexOfFirst { it.id == selectedGoal }
-                    if (value != null && value > 0 && index >= 0) {
-                        val old = goals[index]
-                        goals[index] = old.copy(saved = old.saved + value)
-                        depositAmount = ""
-                        showDeposit = false
-                    }
-                }) { Text("Пополнить") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeposit = false }) {
-                    Text("Отмена")
-                }
-            }
-        )
-    }
-}
-
-@Composable
-fun SettingsScreen(
-    currency: String,
-    darkMode: Boolean,
-    card: Color,
-    foreground: Color,
-    secondary: Color,
-    onCurrency: (String) -> Unit,
-    onTheme: (Boolean) -> Unit,
-    onReset: () -> Unit
-) {
-    var showReset by remember { mutableStateOf(false) }
-
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            Text("Настройки", color = foreground, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        }
-
-        item {
-            Card(colors = CardDefaults.cardColors(containerColor = card)) {
-                Column(Modifier.padding(16.dp)) {
-                    Text("Валюта", color = foreground, fontWeight = FontWeight.Bold)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("₽", "$", "€").forEach { symbol ->
-                            Button(
-                                onClick = { onCurrency(symbol) },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (currency == symbol) Green else Color.Gray
-                                )
-                            ) {
-                                Text(symbol, color = Color.Black)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        item {
-            Card(colors = CardDefaults.cardColors(containerColor = card)) {
-                Row(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Тёмная тема", color = foreground)
-                    Switch(checked = darkMode, onCheckedChange = onTheme)
-                }
-            }
-        }
-
-        item {
-            Card(colors = CardDefaults.cardColors(containerColor = card)) {
-                Column(Modifier.padding(16.dp)) {
-                    Text("Данные приложения", color = foreground)
-                    Text("Операции и цели сохраняются на телефоне.", color = secondary)
-                    TextButton(onClick = { showReset = true }) {
-                        Text("Сбросить все данные", color = Red)
-                    }
-                }
-            }
-        }
-
-        item {
-            InfoCard(
-                "MySafeCash",
-                "Версия приложения 1.2",
-                Green, card, foreground, secondary
-            )
-        }
-    }
-
-    if (showReset) {
-        AlertDialog(
-            onDismissRequest = { showReset = false },
-            title = { Text("Удалить все данные?") },
-            text = { Text("Все доходы, расходы и цели будут удалены.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    onReset()
-                    showReset = false
-                }) {
-                    Text("Удалить", color = Red)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showReset = false }) {
-                    Text("Отмена")
-                }
-            }
-        )
-    }
-}
-
-@Composable
-fun InfoCard(
-    title: String,
-    value: String,
-    accent: Color,
-    card: Color,
-    foreground: Color,
-    secondary: Color
-) {
-    Card(colors = CardDefaults.cardColors(containerColor = card)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            Text(title, color = secondary, fontSize = 13.sp)
-            Spacer(Modifier.height(6.dp))
-            Text(value, color = accent, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-        }
-    }
-}
-
-fun formatMoney(value: Double, currency: String): String {
-    return String.format(
-        java.util.Locale("ru", "RU"),
-        "%,.2f %s",
-        value,
-        currency
-    )
-}
+                fontWeight = Font
